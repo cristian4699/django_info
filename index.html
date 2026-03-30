@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Django - Flujo Completo Ilustrado</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0e17;
+  --surface: #111827;
+  --surface2: #1a2332;
+  --border: #1e2d3d;
+  --text: #e2e8f0;
+  --text-dim: #8899aa;
+  --green: #34d399;
+  --green-dim: rgba(52,211,153,0.1);
+  --blue: #60a5fa;
+  --blue-dim: rgba(96,165,250,0.1);
+  --yellow: #fbbf24;
+  --yellow-dim: rgba(251,191,36,0.1);
+  --red: #f87171;
+  --red-dim: rgba(248,113,113,0.1);
+  --purple: #a78bfa;
+  --purple-dim: rgba(167,139,250,0.1);
+  --orange: #fb923c;
+  --orange-dim: rgba(251,146,60,0.1);
+  --cyan: #22d3ee;
+  --cyan-dim: rgba(34,211,238,0.1);
+  --pink: #f472b6;
+  --pink-dim: rgba(244,114,182,0.1);
+}
+ 
+* { margin: 0; padding: 0; box-sizing: border-box; }
+ 
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+ 
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+}
+ 
+h1 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 28px;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 8px;
+  background: linear-gradient(135deg, var(--green), var(--blue));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+ 
+.subtitle {
+  text-align: center;
+  color: var(--text-dim);
+  font-size: 15px;
+  margin-bottom: 48px;
+}
+ 
+/* Scenario Box */
+.scenario {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 32px;
+  margin-bottom: 40px;
+  position: relative;
+}
+ 
+.scenario::before {
+  content: '📱';
+  font-size: 24px;
+  position: absolute;
+  top: -14px;
+  left: 24px;
+  background: var(--bg);
+  padding: 0 8px;
+}
+ 
+.scenario h2 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px;
+  color: var(--yellow);
+  margin-bottom: 12px;
+}
+ 
+.scenario p {
+  color: var(--text-dim);
+  font-size: 14px;
+}
+ 
+.scenario .user-action {
+  margin-top: 16px;
+  background: var(--yellow-dim);
+  border: 1px solid rgba(251,191,36,0.2);
+  border-radius: 10px;
+  padding: 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--yellow);
+}
+ 
+/* Timeline */
+.timeline {
+  position: relative;
+  padding-left: 36px;
+}
+ 
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--green), var(--blue), var(--purple), var(--orange), var(--pink), var(--cyan), var(--red), var(--yellow));
+  border-radius: 2px;
+}
+ 
+/* Step */
+.step {
+  position: relative;
+  margin-bottom: 32px;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeUp 0.5s forwards;
+}
+ 
+@keyframes fadeUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+ 
+.step:nth-child(1) { animation-delay: 0.1s; }
+.step:nth-child(2) { animation-delay: 0.2s; }
+.step:nth-child(3) { animation-delay: 0.3s; }
+.step:nth-child(4) { animation-delay: 0.4s; }
+.step:nth-child(5) { animation-delay: 0.5s; }
+.step:nth-child(6) { animation-delay: 0.6s; }
+.step:nth-child(7) { animation-delay: 0.7s; }
+.step:nth-child(8) { animation-delay: 0.8s; }
+.step:nth-child(9) { animation-delay: 0.9s; }
+.step:nth-child(10) { animation-delay: 1.0s; }
+.step:nth-child(11) { animation-delay: 1.1s; }
+ 
+.step-dot {
+  position: absolute;
+  left: -29px;
+  top: 6px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 3px solid;
+  background: var(--bg);
+  z-index: 1;
+}
+ 
+.step-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: border-color 0.3s;
+}
+ 
+.step-card:hover {
+  border-color: rgba(255,255,255,0.15);
+}
+ 
+.step-header {
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+ 
+.step-number {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+ 
+.step-title {
+  font-weight: 600;
+  font-size: 15px;
+  flex: 1;
+}
+ 
+.step-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+ 
+.step-toggle {
+  font-size: 18px;
+  color: var(--text-dim);
+  transition: transform 0.3s;
+}
+ 
+.step-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s ease;
+}
+ 
+.step-body.open {
+  max-height: 2000px;
+}
+ 
+.step-content {
+  padding: 0 20px 20px;
+  border-top: 1px solid var(--border);
+}
+ 
+.step-content p {
+  color: var(--text-dim);
+  font-size: 14px;
+  margin-top: 16px;
+}
+ 
+.step-content .analogy {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+ 
+.analogy-icon {
+  font-size: 18px;
+  flex-shrink: 0;
+}
+ 
+pre {
+  margin-top: 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--text-dim);
+}
+ 
+pre .comment { color: #4a6a5a; }
+pre .keyword { color: var(--purple); }
+pre .string { color: var(--green); }
+pre .func { color: var(--blue); }
+pre .special { color: var(--yellow); }
+pre .arrow { color: var(--orange); font-weight: bold; }
+ 
+/* Color themes per step type */
+.theme-green .step-dot { border-color: var(--green); }
+.theme-green .step-number { background: var(--green-dim); color: var(--green); }
+.theme-green .step-tag { background: var(--green-dim); color: var(--green); }
+.theme-green .analogy { background: var(--green-dim); color: var(--green); }
+ 
+.theme-blue .step-dot { border-color: var(--blue); }
+.theme-blue .step-number { background: var(--blue-dim); color: var(--blue); }
+.theme-blue .step-tag { background: var(--blue-dim); color: var(--blue); }
+.theme-blue .analogy { background: var(--blue-dim); color: var(--blue); }
+ 
+.theme-yellow .step-dot { border-color: var(--yellow); }
+.theme-yellow .step-number { background: var(--yellow-dim); color: var(--yellow); }
+.theme-yellow .step-tag { background: var(--yellow-dim); color: var(--yellow); }
+.theme-yellow .analogy { background: var(--yellow-dim); color: var(--yellow); }
+ 
+.theme-red .step-dot { border-color: var(--red); }
+.theme-red .step-number { background: var(--red-dim); color: var(--red); }
+.theme-red .step-tag { background: var(--red-dim); color: var(--red); }
+.theme-red .analogy { background: var(--red-dim); color: var(--red); }
+ 
+.theme-purple .step-dot { border-color: var(--purple); }
+.theme-purple .step-number { background: var(--purple-dim); color: var(--purple); }
+.theme-purple .step-tag { background: var(--purple-dim); color: var(--purple); }
+.theme-purple .analogy { background: var(--purple-dim); color: var(--purple); }
+ 
+.theme-orange .step-dot { border-color: var(--orange); }
+.theme-orange .step-number { background: var(--orange-dim); color: var(--orange); }
+.theme-orange .step-tag { background: var(--orange-dim); color: var(--orange); }
+.theme-orange .analogy { background: var(--orange-dim); color: var(--orange); }
+ 
+.theme-cyan .step-dot { border-color: var(--cyan); }
+.theme-cyan .step-number { background: var(--cyan-dim); color: var(--cyan); }
+.theme-cyan .step-tag { background: var(--cyan-dim); color: var(--cyan); }
+.theme-cyan .analogy { background: var(--cyan-dim); color: var(--cyan); }
+ 
+.theme-pink .step-dot { border-color: var(--pink); }
+.theme-pink .step-number { background: var(--pink-dim); color: var(--pink); }
+.theme-pink .step-tag { background: var(--pink-dim); color: var(--pink); }
+.theme-pink .analogy { background: var(--pink-dim); color: var(--pink); }
+ 
+/* Direction arrows between steps */
+.direction {
+  text-align: center;
+  margin: -12px 0 20px 36px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-dim);
+  opacity: 0.6;
+}
+ 
+/* Summary */
+.summary {
+  margin-top: 48px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 32px;
+}
+ 
+.summary h2 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px;
+  color: var(--cyan);
+  margin-bottom: 20px;
+}
+ 
+.flow-diagram {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+ 
+.flow-item {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+ 
+.flow-arrow {
+  color: var(--text-dim);
+  font-size: 16px;
+}
+ 
+@media (max-width: 600px) {
+  .container { padding: 24px 16px 60px; }
+  h1 { font-size: 22px; }
+  .step-header { flex-wrap: wrap; gap: 8px; }
+  .flow-diagram { flex-direction: column; }
+  .flow-arrow { transform: rotate(90deg); }
+}
+</style>
+</head>
+<body>
+<div class="container">
+ 
+<h1>Django: El Flujo Completo</h1>
+<p class="subtitle">Cómo viaja la información desde el usuario hasta la base de datos y de vuelta</p>
+ 
+<!-- SCENARIO -->
+<div class="scenario">
+  <h2>El escenario</h2>
+  <p>María es redactora en un blog. Quiere publicar un artículo nuevo desde la app móvil. La app se comunica con nuestro backend Django a través de una API REST.</p>
+  <div class="user-action">
+    POST /api/articulos/<br>
+    Authorization: Token abc123<br>
+    {<br>
+    &nbsp;&nbsp;"titulo": "Guía de Python para principiantes",<br>
+    &nbsp;&nbsp;"contenido": "Python es un lenguaje...",<br>
+    &nbsp;&nbsp;"estado": "publicado"<br>
+    }
+  </div>
+</div>
+ 
+<!-- TIMELINE -->
+<div class="timeline">
+ 
+  <!-- PASO 1: Router -->
+  <div class="step theme-green">
+    <div class="step-dot"></div>
+    <div class="step-card">
+      <div class="step-header" onclick="toggle(this)">
+        <span class="step-number">PASO 1</span>
+        <span class="step-title">El Router recibe la petición</span>
+        <span class="step-tag">Router</span>
+        <span class="step-toggle">▾</span>
+      </div>
+      <div class="step-body">
+        <div class="step-content">
+          <p>La petición llega a Django. Lo primero que pasa es que el <strong>Router</strong> mira la URL <code>/api/articulos/</code> y el método <code>POST</code>, y decide a qué ViewSet enviarla.</p>
+          <div class="analogy">
+            <span class="analogy-icon">🏨</span>
+            <span>Es como la recepción de un hotel: miran tu reserva y te dicen "su habitación es la 305, por aquí".</span>
+          </div>
+<pre><span class="comment"># urls.py</span>
+<span class="keyword">router</span> = DefaultRouter()
+<span class="keyword">router</span>.register(<span class="string">'articulos'</span>, ArticuloViewSet)
+ 
+<span class="comment"># El router traduce automáticamente:</span>
+<span class="comment"># POST /api/articulos/  →  ArticuloViewSet.create()</span></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <div class="direction">↓ la petición pasa al middleware</div>
+ 
+  <!-- PASO 2: Middleware -->
+  <div class="step theme-blue">
+    <div class="step-dot"></div>
+    <div class="step-card">
+      <div class="step-header" onclick="toggle(this)">
+        <span class="step-number">PASO 2</span>
+        <span class="step-title">El Middleware inspecciona la petición</span>
+        <span class="step-tag">Middleware</span>
+        <span class="step-toggle">▾</span>
+      </div>
+      <div class="step-body">
+        <div class="step-content">
+          <p>Antes de llegar al ViewSet, la petición pasa por una cadena de <strong>middlewares</strong>. Cada uno revisa algo diferente: seguridad, sesiones, y tu middleware personalizado que registra logs.</p>
+          <div class="analogy">
+            <span class="analogy-icon">🔍</span>
+            <span>Son como los controles de seguridad del aeropuerto: pasas por varios filtros antes de llegar a tu puerta de embarque.</span>
+          </div>
+<pre><span class="comment"># settings.py - La petición pasa por TODOS estos, en orden</span>
+MIDDLEWARE = [
+    <span class="string">'django.middleware.security.SecurityMiddleware'</span>,
+    <span class="string">'django.contrib.sessions.middleware.SessionMiddleware'</span>,
+    <span class="string">'django.contrib.auth.middleware.AuthenticationMiddleware'</span>,
+    <span class="string">'miapp.middleware.LogRequestMiddleware'</span>,  <span class="comment"># ← tu middleware</span>
+]
+ 
+<span class="comment"># Tu middleware personalizado registra la petición</span>
+<span class="keyword">class</span> <span class="func">LogRequestMiddleware</span>:
+    <span class="keyword">def</span> <span class="func">__call__</span>(self, request):
+        print(<span class="string">f"📥 POST /api/articulos/ desde {request.META['REMOTE_ADDR']}"</span>)
+        response = self.get_response(request)  <span class="comment"># sigue al siguiente paso</span>
+        print(<span class="string">f"📤 Respuesta: {response.status_code}"</span>)
+        <span class="keyword">return</span> response</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <div class="direction">↓ la petición pasa a autenticación</div>
+ 
+  <!-- PASO 3: Autenticación -->
+  <div class="step theme-yellow">
+    <div class="step-dot"></div>
+    <div class="step-card">
+      <div class="step-header" onclick="toggle(this)">
+        <span class="step-number">PASO 3</span>
+        <span class="step-title">Sistema de Autenticación verifica quién es</span>
+        <span class="step-tag">Autenticación</span>
+        <span class="step-toggle">▾</span>
+      </div>
+      <div class="step-body">
+        <div class="step-content">
+          <p>Django REST Framework lee el header <code>Authorization: Token abc123</code> y busca ese token en la base de datos. Encuentra que pertenece a María. Ahora <code>request.user</code> = María.</p>
+          <div class="analogy">
+            <span class="analogy-icon">🪪</span>
+            <span>Es como mostrar tu credencial al entrar a la oficina: el guardia verifica que eres tú y te deja pasar.</span>
+          </div>
+<pre><span class="comment"># Django busca el token en la tabla authtoken_token</span>
+<span class="comment"># Token abc123 → pertenece a User id=7 (María)</span>
+<span class="comment"># Ahora: request.user = María ✅</span>
+ 
+<span class="comment"># Si el token fuera inválido:</span>
+<span class="comment"># → Respuesta inmediata: 401 Unauthorized ❌</span>
+<span class="comment"># → No se ejecuta nada más</span></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <div class="direction">↓ usuario verificado, se revisan permisos</div>
+ 
+  <!-- PASO 4: Proteger Vistas / Permisos -->
+  <div class="step theme-red">
+    <div class="step-dot"></div>
+    <div class="step-card">
+      <div class="step-header" onclick="toggle(this)">
+        <span class="step-number">PASO 4</span>
+        <span class="step-title">Proteger Vistas verifica los permisos</span>
+        <span class="step-tag">Permisos</span>
+        <span class="step-toggle">▾</span>
+      </div>
+      <div class="step-body">
+        <div class="step-content">
+          <p>Ya sabemos que es María, pero <strong>¿tiene permiso para crear artículos?</strong> El sistema de permisos verifica que María está autenticada y tiene el rol necesario.</p>
+          <div class="analogy">
+            <span class="analogy-icon">🚧</span>
+            <span>Saber quién eres (autenticación) y tener permiso (autorización) son cosas distintas. Es como tener tu credencial del edificio pero no tener llave de la sala de servidores.</span>
+          </div>
+<pre><span class="keyword">class</span> <span class="func">ArticuloViewSet</span>(viewsets.ModelViewSet):
+    permission_classes = [IsAuthenticated]
+    <span class="comment"># Solo usuarios logueados pueden interactuar</span>
+ 
+    <span class="comment"># María está autenticada → ✅ Pasa</span>
+    <span class="comment"># Un usuario anónimo → ❌ 403 Forbidden</span></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <div class="direction">↓ permisos OK, se revisa la caché</div>
+ 
+  <!-- PASO 5: Caché -->
+  <div class="step theme-cyan">
+    <div class="step-dot"></div>
+    <div class="step-card">
+      <div class="step-header" onclick="toggle(this)">
+        <span class="step-number">PASO 5</span>
+        <span class="step-title">Sistema de Caché (en este caso, no aplica)</span>
+        <span class="step-tag">Caché</span>
+        <span class="step-toggle">▾</span>
+      </div>
+      <div class="step-body">
+        <div class="step-content">
+          <p>La caché se usa normalmente en peticiones <code>GET</code> (lectura), no en <code>POST</code> (escritura). Aquí María está creando algo nuevo, así que la caché no interviene. Pero cuando otro usuario haga un GET para listar artículos, sí se usará.</p>
+          <div class="analogy">
+            <span class="analogy-icon">📦</span>
+            <span>La caché es como un resumen ya preparado: si alguien pide la lista de artículos, no voy a la bodega (base de datos) cada vez, le doy la copia que ya tengo. Pero si están creando algo nuevo, hay que ir a la bodega sí o sí.</span>
+          </div>
+<pre><span class="comment"># Para un GET (listar artículos), la caché sí actuaría:</span>
+<span class="special">@cache_page</span>(60 * 15)
+<span class="keyword">def</span> <span class="func">lista</span>(request):
+    <span class="comment"># Si hay caché → devuelve sin consultar la DB</span>
+    <span class="comment"># Si no hay → consulta la DB y guarda en caché 15 min</span>
+ 
+<span class="comment"># Para este POST → la caché no interviene</span>
+<span class="comment"># Además, al crear un artículo nuevo, deberíamos</span>
+<span class="comment"># INVALIDAR la caché del listado para que se actualice</span></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <div class="direction">↓ la petición llega al ViewSet</div>
+ 
+  <!-- PASO 6: ViewSet -->
+  <div class="step theme-purple">
+    <div class="step-dot"></div>
+    <div class="step-card">
+      <div class="step-header" onclick="toggle(this)">
+        <span class="step-number">PASO 6</span>
+        <span class="step-title">El ViewSet procesa la acción</span>
+        <span class="step-tag">ViewSet</span>
+        <span class="step-toggle">▾</span>
+      </div>
+      <div class="step-body">
+        <div class="step-content">
+          <p>El ViewSet ve que es un <code>POST</code> y ejecuta su método <code>create()</code>. Internamente, este método le pasa los datos al Serializer para validarlos y luego llama a <code>perform_create()</code>.</p>
+          <div class="analogy">
+            <span class="analogy-icon">🧑‍🍳</span>
+            <span>Es el chef de cocina: recibe el pedido del mesero (router), verifica los ingredientes (serializer) y prepara el plato (guarda en BD).</span>
+          </div>
+<pre><span class="keyword">class</span> <span class="func">ArticuloViewSet</span>(viewsets.ModelViewSet):
+    queryset = Articulo.objects.select_related(<span class="string">'autor'</span>)
+    serializer_class = ArticuloSerializer
+    lookup_field = <span class="string">'slug'</span>
+ 
+    <span class="keyword">def</span> <span class="func">perform_create</span>(self, serializer):
+        <span class="comment"># Aquí se asigna a María como autora automáticamente</span>
+        serializer.save(autor=self.request.user)
+        <span class="comment"># María no envió "autor" en el JSON</span>
+        <span class="comment"># El sistema lo hace por ella → seguridad ✅</span></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <div class="direction">↓ los datos van al serializer</div>
+ 
+  <!-- PASO 7: Serializer -->
+  <div class="step theme-orange">
+    <div class="step-dot"></div>
+    <div class="step-card">
+      <div class="step-header" onclick="toggle(this)">
+        <span class="step-number">PASO 7</span>
+        <span class="step-title">El Serializer valida y traduce los datos</span>
+        <span class="step-tag">Serializer</span>
+        <span class="step-toggle">▾</span>
+      </div>
+      <div class="step-body">
+        <div class="step-content">
+          <p>El Serializer recibe el JSON de María, verifica que los campos son correctos (que el título no esté vacío, que el estado sea válido, etc.) e ignora los campos de solo lectura. Si todo está bien, traduce el JSON a un objeto Python listo para guardarse.</p>
+          <div class="analogy">
+            <span class="analogy-icon">🔄</span>
+            <span>Es el traductor bilingüe: recibe un documento en un idioma (JSON) y lo traduce al otro (objeto Python), pero primero revisa que no tenga errores.</span>
+          </div>
+<pre><span class="keyword">class</span> <span class="func">ArticuloSerializer</span>(serializers.ModelSerializer):
+    autor_nombre = serializers.CharField(
+        source=<span class="string">'autor.get_full_name'</span>, read_only=<span class="special">True</span>
+    )
+ 
+    <span class="keyword">class</span> <span class="func">Meta</span>:
+        model = Articulo
+        fields = [<span class="string">'id'</span>, <span class="string">'titulo'</span>, <span class="string">'slug'</span>, <span class="string">'contenido'</span>,
+                  <span class="string">'autor'</span>, <span class="string">'autor_nombre'</span>, <span class="string">'estado'</span>]
+        read_only_fields = [<span class="string">'autor'</span>]  <span class="comment"># ← María no puede inventar el autor</span>
+ 
+<span class="comment"># El serializer recibe:     El serializer IGNORA:</span>
+<span class="comment"># ✅ titulo                  🚫 autor (read_only)</span>
+<span class="comment"># ✅ contenido               🚫 autor_nombre (read_only)</span>
+<span class="comment"># ✅ estado                  🚫 slug (se genera después)</span></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <div class="direction">↓ datos válidos, se guardan en la BD</div>
+ 
+  <!-- PASO 8: Formulario / Save -->
+  <div class="step theme-pink">
+    <div class="step-dot"></div>
+    <div class="step-card">
+      <div class="step-header" onclick="toggle(this)">
+        <span class="step-number">PASO 8</span>
+        <span class="step-title">Se guarda en la base de datos</span>
+        <span class="step-tag">ORM / Modelo</span>
+        <span class="step-toggle">▾</span>
+      </div>
+      <div class="step-body">
+        <div class="step-content">
+          <p>El Serializer llama a <code>.save()</code>, que internamente ejecuta <code>Articulo.objects.create()</code>. Django traduce esto a una sentencia SQL INSERT y el artículo queda guardado en la base de datos.</p>
+          <div class="analogy">
+            <span class="analogy-icon">💾</span>
+            <span>Es el momento en que el documento se guarda físicamente en el archivero. Ya existe oficialmente.</span>
+          </div>
+<pre><span class="comment"># Lo que Django ejecuta internamente:</span>
+Articulo.objects.create(
+    titulo=<span class="string">"Guía de Python para principiantes"</span>,
+    contenido=<span class="string">"Python es un lenguaje..."</span>,
+    estado=<span class="string">"publicado"</span>,
+    autor=maria  <span class="comment"># ← añadido por perform_create</span>
+)
+ 
+<span class="comment"># Se traduce a SQL:</span>
+<span class="comment"># INSERT INTO articulo (titulo, contenido, estado, autor_id)</span>
+<span class="comment"># VALUES ('Guía de Python...', 'Python es...', 'publicado', 7);</span>
+ 
+<span class="comment"># ¡Artículo creado con id=42! 🎉</span></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <div class="direction">↓ se dispara la señal post_save</div>
+ 
+  <!-- PASO 9: Signal -->
+  <div class="step theme-green">
+    <div class="step-dot"></div>
+    <div class="step-card">
+      <div class="step-header" onclick="toggle(this)">
+        <span class="step-number">PASO 9</span>
+        <span class="step-title">La Señal (Signal) genera el slug</span>
+        <span class="step-tag">Signal</span>
+        <span class="step-toggle">▾</span>
+      </div>
+      <div class="step-body">
+        <div class="step-content">
+          <p>Justo después de guardar, Django dispara la señal <code>post_save</code>. Tu función <code>generar_slug</code> estaba "escuchando" y se ejecuta automáticamente. Genera el slug y actualiza el artículo.</p>
+          <div class="analogy">
+            <span class="analogy-icon">🔔</span>
+            <span>Es como una alarma de incendios: cuando se activa (se guarda un artículo), los bomberos (la función) se activan automáticamente sin que nadie los llame manualmente.</span>
+          </div>
+<pre><span class="special">@receiver</span>(post_save, sender=Articulo)
+<span class="keyword">def</span> <span class="func">generar_slug</span>(sender, instance, created, **kwargs):
+    <span class="keyword">if</span> created <span class="keyword">and not</span> instance.slug:
+        instance.slug = slugify(instance.titulo)
+        <span class="comment"># "Guía de Python para principiantes"</span>
+        <span class="comment">#  → "guia-de-python-para-principiantes"</span>
+        instance.save(update_fields=[<span class="string">'slug'</span>])
+ 
+<span class="comment"># Resultado: el artículo ahora tiene</span>
+<span class="comment"># slug = "guia-de-python-para-principiantes" ✅</span></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <div class="direction">↓ el serializer prepara la respuesta</div>
+ 
+  <!-- PASO 10: Response -->
+  <div class="step theme-blue">
+    <div class="step-dot"></div>
+    <div class="step-card">
+      <div class="step-header" onclick="toggle(this)">
+        <span class="step-number">PASO 10</span>
+        <span class="step-title">El Serializer traduce la respuesta a JSON</span>
+        <span class="step-tag">Serializer</span>
+        <span class="step-toggle">▾</span>
+      </div>
+      <div class="step-body">
+        <div class="step-content">
+          <p>Ahora el Serializer trabaja en sentido contrario: toma el objeto de la base de datos y lo convierte a JSON para enviarlo al cliente. Aquí sí incluye los campos de solo lectura como <code>autor_nombre</code> y <code>slug</code>.</p>
+          <div class="analogy">
+            <span class="analogy-icon">📬</span>
+            <span>Es como empaquetar un pedido: el producto ya está listo, ahora lo envolvemos bonito para que el cliente lo reciba.</span>
+          </div>
+<pre><span class="comment"># La app de María recibe esta respuesta (201 Created):</span>
+{
+    <span class="string">"id"</span>: 42,
+    <span class="string">"titulo"</span>: <span class="string">"Guía de Python para principiantes"</span>,
+    <span class="string">"slug"</span>: <span class="string">"guia-de-python-para-principiantes"</span>,
+    <span class="string">"contenido"</span>: <span class="string">"Python es un lenguaje..."</span>,
+    <span class="string">"autor"</span>: 7,
+    <span class="string">"autor_nombre"</span>: <span class="string">"María García"</span>,
+    <span class="string">"estado"</span>: <span class="string">"publicado"</span>
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <div class="direction">↓ la respuesta vuelve por el middleware</div>
+ 
+  <!-- PASO 11: Middleware respuesta -->
+  <div class="step theme-yellow">
+    <div class="step-dot"></div>
+    <div class="step-card">
+      <div class="step-header" onclick="toggle(this)">
+        <span class="step-number">PASO 11</span>
+        <span class="step-title">El Middleware registra la respuesta</span>
+        <span class="step-tag">Middleware</span>
+        <span class="step-toggle">▾</span>
+      </div>
+      <div class="step-body">
+        <div class="step-content">
+          <p>La respuesta vuelve a pasar por los middlewares, pero en sentido inverso. Tu middleware personalizado registra que la respuesta fue exitosa (201). Finalmente, el JSON llega a la app de María.</p>
+          <div class="analogy">
+            <span class="analogy-icon">✈️</span>
+            <span>Como en el aeropuerto al regresar: pasas los mismos controles pero al revés. Tu middleware registra: "Petición completada con éxito, status 201".</span>
+          </div>
+<pre><span class="comment"># Tu middleware registra en la salida:</span>
+<span class="comment"># 📤 Respuesta: 201 Created</span>
+ 
+<span class="comment"># La app de María recibe el JSON final</span>
+<span class="comment"># y muestra: "¡Artículo publicado con éxito!" ✅</span>
+ 
+<span class="comment"># El artículo ya está disponible en:</span>
+<span class="comment"># GET /api/articulos/guia-de-python-para-principiantes/</span></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+</div><!-- fin timeline -->
+ 
+<!-- RESUMEN VISUAL -->
+<div class="summary">
+  <h2>Resumen del flujo completo</h2>
+  <div class="flow-diagram">
+    <span class="flow-item" style="background:var(--yellow-dim);color:var(--yellow);">📱 María envía POST</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-item" style="background:var(--green-dim);color:var(--green);">🛣 Router</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-item" style="background:var(--blue-dim);color:var(--blue);">🔍 Middleware</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-item" style="background:var(--yellow-dim);color:var(--yellow);">🪪 Auth</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-item" style="background:var(--red-dim);color:var(--red);">🚧 Permisos</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-item" style="background:var(--purple-dim);color:var(--purple);">🧑‍🍳 ViewSet</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-item" style="background:var(--orange-dim);color:var(--orange);">🔄 Serializer</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-item" style="background:var(--pink-dim);color:var(--pink);">💾 Base de Datos</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-item" style="background:var(--green-dim);color:var(--green);">🔔 Signal</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-item" style="background:var(--orange-dim);color:var(--orange);">📬 Serializer</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-item" style="background:var(--blue-dim);color:var(--blue);">🔍 Middleware</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-item" style="background:var(--cyan-dim);color:var(--cyan);">📱 María ve su artículo</span>
+  </div>
+</div>
+ 
+</div><!-- fin container -->
+ 
+<script>
+function toggle(header) {
+  const body = header.nextElementSibling;
+  const arrow = header.querySelector('.step-toggle');
+  body.classList.toggle('open');
+  arrow.style.transform = body.classList.contains('open') ? 'rotate(180deg)' : 'rotate(0)';
+}
+ 
+// Open first step by default
+document.addEventListener('DOMContentLoaded', () => {
+  const first = document.querySelector('.step-header');
+  if (first) toggle(first);
+});
+</script>
+</body>
+</html>
